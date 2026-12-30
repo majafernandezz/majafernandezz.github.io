@@ -122,6 +122,7 @@ set('everyday-sjomansbiff','Sjömansbiff',serving('pickles','parsley'));
 set('everyday-kebabtallrik','Kebabkött och kryddning',rice(),part('Vitlökssås',['yogurt','mayo','lemon',['garlic',2]]),part('Grönsaker',['lettuce','freshTomato','cucumber','redonion']));
 
 export function ingredientSections(recipe){
+ if(recipe.components)return recipe.components.map(s=>({name:s.name,ingredients:{...s.ingredients}}));
  const spec=specs[recipe.id];
  if(!spec)return [{name:recipe.name,ingredients:{...recipe.ingredients}}];
  const remaining={...recipe.ingredients};

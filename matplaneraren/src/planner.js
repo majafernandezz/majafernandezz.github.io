@@ -1,3 +1,4 @@
+import {favoritesProducts,buildFavoritesRecipes} from './favorites-recipes.js';
 import {everydayProducts,buildEverydayRecipes} from './everyday-recipes.js';
 import {curatedProducts,buildCuratedRecipes} from './curated-recipes.js';
 import {extraProducts,legacyEnergy,buildRecipeBank} from './recipe-bank.js';
@@ -29,7 +30,7 @@ export const products = {
  feta:{name:'Fetaost',size:150,unit:'g',price:2490,group:'Mejeri & ägg',allergens:['Mjölk']},
  tortillas:{name:'Tortillabröd',size:8,unit:'st',price:2290,group:'Bröd',allergens:['Gluten']},
 };
-Object.assign(products,extraProducts,curatedProducts,everydayProducts);
+Object.assign(products,extraProducts,curatedProducts,everydayProducts,favoritesProducts);
 for(const [id,p]of Object.entries(products)){p.kcalPerUnit??=legacyEnergy[id];p.allergens??=[];}
 products.mussels.allergens=[...new Set([...products.mussels.allergens,'Blötdjur'])];
 const r=(id,name,cuisine,mood,time,kcal,ingredients,steps,extra={})=>({id,name,cuisine,mood,time,active:Math.min(time,20),kcal,ingredients,steps,lunchbox:true,easy:true,...extra});
@@ -51,7 +52,7 @@ const legacyRecipes=[
  r('bean-stew','Mustig tomatgryta med kikärtor','Medelhavet','comfort',25,570,{beans:150,tomatoes:200,carrot:100,onion:50,rice:65,oil:5,garlic:3},['Koka riset enligt förpackningen.','Hacka lök, vitlök och morot. Fräs i oljan.','Häll i tomater och lite vatten. Sjud tills moroten är mjuk.','Tillsätt avrunna kikärtor och värm igenom. Servera med ris.']),
 ];
 const retainedLegacy=new Set(['dal','tomato-pasta','fried-rice','salmon','tofu','tacos','soup','frittata','lentil-bolognese','creamy-pasta']);
-export const recipes=[...legacyRecipes.filter(r=>retainedLegacy.has(r.id)),...buildRecipeBank(products),...buildCuratedRecipes(products),...buildEverydayRecipes(products)];
+export const recipes=[...legacyRecipes.filter(r=>retainedLegacy.has(r.id)),...buildRecipeBank(products),...buildCuratedRecipes(products),...buildEverydayRecipes(products),...buildFavoritesRecipes(products)];
 export const stores={willys:{name:'Willys · Götgatan',factor:1},ica:{name:'ICA · Ringen',factor:1.09},coop:{name:'Coop · Östgötagatan',factor:1.06},hemkop:{name:'Hemköp · Skanstull',factor:1.12}};
 export function productPrice(id,store){return Math.round(products[id].price*(stores[store]?.factor??1));}
 export function basket(menu,settings){
@@ -64,7 +65,7 @@ export function basket(menu,settings){
 export function total(menu,settings){return basket(menu,settings).reduce((sum,p)=>sum+p.cost,0);}
 export function portionCost(recipe,settings){return Object.entries(recipe.ingredients).reduce((sum,[id,qty])=>sum+qty/products[id].size*productPrice(id,settings.store),0);}
 // Ingredient-level restrictions also catch fish sauce, mayonnaise and honey.
-const meatProducts=new Set(['chicken','beef','turkey','pork','porkShoulder','stewbeef','lamb','bacon','sausage','ham','kassler','porkchop','beefslice','reindeer','isterband','hotdog','porkTenderloin']);
+const meatProducts=new Set(['chicken','beef','turkey','pork','porkShoulder','stewbeef','lamb','bacon','sausage','ham','kassler','porkchop','beefslice','reindeer','isterband','hotdog','porkTenderloin','ribs','beefSteak','sidePork','porkMince']);
 const animalRennet=new Set(['parmesan','pecorino']);
 export const diets={all:'Blandkost',vegetarian:'Vegetariskt',pescetarian:'Pescetariskt',vegan:'Veganskt'};
 export function matchesRestrictions(recipe,settings){
